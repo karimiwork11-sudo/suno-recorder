@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Suno Recorder</title><link rel="stylesheet" href="popup.css"></head>
+<body data-state="loading">
+<header><div class="brand"><img class="brand-logo" src="icons/logo.svg" width="44" height="44" alt="لوگوی ضبط صدا"><div><h1>SUNO <span>RECORDER</span></h1><p>صدای ایده‌هایت را نگه دار</p></div></div><span class="version">V1.1</span></header>
+<main>
+<div class="section-label"><span>استودیوی شخصی تو</span><span class="local"><i></i> کاملاً محلی</span></div>
+<section class="studio" aria-label="کنترل ضبط">
+<div class="studio-top"><span id="status" role="status" aria-live="polite">در حال اتصال</span><span class="format" dir="ltr">WEBM / OPUS</span></div>
+<div class="timer" id="timer" dir="ltr" aria-label="مدت ضبط">00:00</div>
+<div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p id="hint" class="hint">آماده‌سازی کنترل‌های ضبط…</p>
+</section>
+<div id="error" class="notice error" role="alert" hidden></div>
+<div id="feedback" class="notice success" role="status" hidden></div>
+<div class="actions"><button id="mp3" class="primary" hidden>ذخیره MP3 با پایتون</button><button id="start" class="primary" disabled><span class="record-dot" aria-hidden="true"></span><span id="start-label">شروع ضبط این تب</span><span class="key-arrow" aria-hidden="true">←</span></button><button id="stop" class="stop" hidden><span aria-hidden="true">■</span> توقف ضبط</button><button id="save" class="primary" hidden><span aria-hidden="true">↓</span> ذخیره فایل صوتی <span class="key-arrow" aria-hidden="true">←</span></button></div>
+<p class="action-note" id="action-note">ابتدا تب Suno را باز کن و آهنگ را در ابتدای آن نگه دار.</p>
+<details id="guide"><summary><span><span class="help-icon">?</span> چطور ضبط کنم؟</span><span class="chevron" aria-hidden="true">⌄</span></summary><ol><li><b>آماده کن</b><span>در تب Suno، آهنگ را به ابتدای پخش ببر.</span></li><li><b>ضبط کن</b><span>شروع ضبط را بزن و بعد آهنگ را پخش کن.</span></li><li><b>نگه دار</b><span>پس از پایان، توقف و سپس ذخیره را بزن.</span></li></ol><p>تمام صدای همان تب ضبط می‌شود. فایل تا ذخیره در حافظه است؛ مرورگر را نبند.</p></details>
+</main><footer><span><span class="shield" aria-hidden="true">◇</span> بدون میکروفون و ارسال به سرور</span><span dir="ltr">MADE TO KEEP.</span></footer>
+<script src="popup.js"></script></body></html>
+
+

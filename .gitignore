@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+*.zip
+*.webm
+*.mp3
+*.wav
+.env
+.env.*
+

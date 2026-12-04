@@ -1,8 +1,32 @@
 # Suno Recorder
 
-افزونه Chrome با بک‌اند محلی Python / FastAPI برای ضبط صدای تب و تبدیل آن به MP3.
+**Local-first audio capture with a Python conversion backend.** A Chrome Manifest V3 extension records audio from a user-selected Suno tab; a local FastAPI service converts the recording to MP3 using FFmpeg.
 
-## اجرای بک‌اند (PowerShell، از پوشه پروژه)
+## Engineering highlights
+
+- FastAPI REST API with generated OpenAPI documentation.
+- Incremental upload reads, a 100 MiB application-level limit, and a conversion timeout.
+- FFmpeg invoked with an argument list, without shell interpolation.
+- Temporary files removed after response delivery or conversion failure.
+- Browser recording runs in an offscreen document, independently of popup lifetime.
+- Unit tests for failure paths and an FFmpeg integration test; GitHub Actions for Python 3.10/3.12 and JavaScript syntax checks.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Tab[Suno tab] -->|tabCapture| Extension[Chrome extension]
+    Extension -->|Local WebM download| Disk[User files]
+    Extension -->|Multipart upload / loopback| API[FastAPI]
+    API --> FFmpeg
+    FFmpeg -->|MP3 response| Extension
+```
+
+The extension handles capture and user interaction. Python handles conversion, validation, temporary storage, and the HTTP contract. No remote Suno API or account credentials are used.
+
+## Quick start · Windows PowerShell
+
+Prerequisites: Python 3.10+, Chrome 116+, and FFmpeg on PATH for MP3 conversion.
 
 ```powershell
 python -m venv .venv
@@ -10,28 +34,48 @@ python -m venv .venv
 .\.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8765
 ```
 
-FFmpeg را جداگانه نصب و به PATH اضافه کنید. نبود FFmpeg باعث می‌شود تبدیل MP3 در دسترس نباشد؛ ذخیره WebM همچنان کار می‌کند.
-مستندات تعاملی: http://127.0.0.1:8765/docs
-وضعیت سرویس: http://127.0.0.1:8765/health
+Open http://127.0.0.1:8765/docs for interactive API documentation.
 
-## افزونه
+1. Open `chrome://extensions`, enable **Developer mode**, and use **Load unpacked** to select `extension/`.
+2. Pin the extension and open a Suno tab. Position the song at the beginning.
+3. Start recording from the extension, then play the song.
+4. Stop recording and save WebM, or choose MP3 while the Python service is running.
 
-در chrome://extensions حالت Developer mode را فعال و پوشه extension را با Load unpacked انتخاب کنید. اگر قبلاً نصب شده، Reload را بزنید.
-روی تب Suno ضبط را شروع کنید، آهنگ را پخش و در پایان ضبط را متوقف کنید. «ذخیره MP3 با پایتون» فایل را برای تبدیل به سرویس محلی می‌فرستد؛ دکمه WebM به سرویس نیاز ندارد.
+The extension retains recordings in memory: save before closing Chrome. Reload the extension after code changes, never during a recording.
 
-## معماری
+## API
 
-- extension/popup.*: پنل فارسی و وضعیت ضبط
-- extension/background.js: هماهنگی فرمان‌ها و دانلود
-- extension/offscreen.js: ضبط MediaRecorder و ارسال فایل به سرویس محلی
-- backend/app/main.py: REST API، اعتبارسنجی حجم، اجرای FFmpeg و پاک‌سازی فایل موقت
-- backend/tests: آزمون endpointها و پاسخ خطا
+| Method | Route | Result |
+| --- | --- | --- |
+| GET | `/health` | Service status and FFmpeg availability |
+| POST | `/api/convert` | Multipart field `audio`; returns MP3 |
 
-صدا به سرویس اینترنتی ارسال نمی‌شود. سرویس را تنها روی 127.0.0.1 اجرا کنید؛ این نسخه احراز هویت برای انتشار عمومی ندارد. تبدیل MP3 کیفیت صوت را بالاتر از ضبط اولیه نمی‌برد. این پروژه فایل اصلی Suno را دانلود نمی‌کند، صدای پخش‌شده را ضبط می‌کند.
+Conversion errors: `400` empty file, `413` application size limit, `422` invalid media, `503` missing FFmpeg, `504` conversion timeout. FastAPI also returns `422` for a missing upload field.
 
-## آزمون‌ها
+```powershell
+curl.exe -F "audio=@recording.webm" http://127.0.0.1:8765/api/convert --output recording.mp3
+```
+
+## Development
 
 ```powershell
 .\.venv\Scripts\python -m pip install -r backend/requirements-dev.txt
-.\.venv\Scripts\python -m pytest backend/tests
+.\.venv\Scripts\python -m pytest -v
+```
+
+Real conversion tests skip locally when FFmpeg is unavailable; CI installs it. See [architecture and trade-offs](docs/architecture.md) and [contribution guide](CONTRIBUTING.md).
+
+## Scope and limitations
+
+This is a local desktop companion, not a production multi-tenant conversion server. Bind only to `127.0.0.1`. It has no authentication, durable job queue, rate limiting, or persistent audio library. The upload limit is applied after multipart parsing, so it is not an ingress protection mechanism. Public hosting requires a separate security and resource-control design.
+
+Recording captures all audio played in the selected tab. MP3 transcoding does not restore source quality. This project records playback rather than downloading original Suno files and is not affiliated with Suno.
+
+## Project layout
+
+```text
+backend/app/main.py         API and conversion lifecycle
+backend/tests/              Unit and integration tests
+extension/                  Manifest V3 extension and Persian UI
+.github/workflows/ci.yml    Continuous integration
 ```

@@ -84,3 +84,9 @@ extension/                  Manifest V3 extension and Persian UI
 
 The popup can check the local Python service and FFmpeg availability. Select MP3 or WAV before conversion. The API accepts output_format=mp3 (default) or output_format=wav. Runtime timeout: SUNO_CONVERSION_TIMEOUT (seconds, default 180). See docs/roadmap.md for the staged system design.
 
+
+## Selected-tab isolation (v1.4)
+
+Capture is bound to the tab ID selected when Start is clicked, not whichever tab is focused later. The popup shows the locked source title. Ordinary HTTP/HTTPS sites are accepted; browser internal pages are rejected. Chrome or protected media may still restrict capture. Only the tab stream is requested: no microphone or desktop audio. DSP echo cancellation, automatic gain and noise suppression are disabled to avoid altering music. This does not remove noise already present in the source; all audio within the chosen tab is included.
+
+Manual isolation check: play different audio in two tabs, start on A, switch to B, reopen the popup and verify A remains the source. Save and listen: B and microphone sounds should be absent. Close A during recording and verify finalization without changing sources. This real-browser check has not yet been executed.

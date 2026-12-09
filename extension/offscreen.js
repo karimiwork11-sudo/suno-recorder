@@ -6,10 +6,11 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{if(m.target!=='offscreen')ret
  if(m.type==='status')return state();
  if(m.type==='convert'){
   if(!url)throw Error('ابتدا یک ضبط آماده کن.');
+  const format=m.format==='wav'?'wav':'mp3';
   const form=new FormData();form.append('audio',await (await fetch(url)).blob(),'recording.webm');
-  let response;try{response=await fetch('http://127.0.0.1:8765/api/convert',{method:'POST',body:form,signal:AbortSignal.timeout(190000)});}catch(e){throw Error('سرویس پایتون در دسترس نیست یا زمان تبدیل تمام شد؛ اجرای بک‌اند را بررسی کن.');}
+  let response;try{response=await fetch('http://127.0.0.1:8765/api/convert?output_format='+format,{method:'POST',body:form,signal:AbortSignal.timeout(190000)});}catch(e){throw Error('سرویس پایتون در دسترس نیست یا زمان تبدیل تمام شد؛ اجرای بک‌اند را بررسی کن.');}
   if(!response.ok){const detail=await response.json().catch(()=>({}));throw Error(detail.detail||'تبدیل صوت ناموفق بود.');}
-  const mp3url=URL.createObjectURL(await response.blob());setTimeout(()=>URL.revokeObjectURL(mp3url),600000);return {url:mp3url,filename:filename.replace(/\.webm$/,'.mp3')};
+  const mp3url=URL.createObjectURL(await response.blob());setTimeout(()=>URL.revokeObjectURL(mp3url),600000);return {url:mp3url,filename:filename.replace(/\.webm$/,'.'+format)};
  }
  if(m.type==='file')return {url,filename};
  if(m.type==='stop')return stopRecording();
@@ -23,5 +24,6 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{if(m.target!=='offscreen')ret
  recorder.start(1000);started=Date.now();busy=false;await chrome.runtime.sendMessage({target:'worker',type:'badge',recording:true});return state();
  }catch(e){busy=false;await cleanup();throw e;}
  })().then(reply,e=>reply({error:e.message}));return true;});
+
 
 

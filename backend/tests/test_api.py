@@ -71,3 +71,22 @@ def test_real_conversion(tmp_path):
     target = tmp_path / 'result.mp3'
     target.write_bytes(response.content)
     subprocess.run([ffmpeg, '-v', 'error', '-i', str(target), '-f', 'null', '-'], check=True)
+
+
+def test_unsupported_format():
+    response = client.post('/api/convert?output_format=exe', files={'audio': ('a.webm', b'x')})
+    assert response.status_code == 422
+
+
+def test_wav_profile(monkeypatch):
+    from pathlib import Path
+    monkeypatch.setattr('app.main.shutil.which', lambda _: 'ffmpeg')
+    def run(command, **kwargs):
+        assert 'pcm_s16le' in command
+        assert 'libmp3lame' not in command
+        Path(command[-1]).write_bytes(b'RIFF-test')
+    monkeypatch.setattr('app.main.subprocess.run', run)
+    response = client.post('/api/convert?output_format=wav', files={'audio': ('a.webm', b'audio')})
+    assert response.status_code == 200
+    assert response.headers['content-type'] == 'audio/wav'
+    assert response.content == b'RIFF-test'

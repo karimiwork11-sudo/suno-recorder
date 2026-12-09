@@ -12,7 +12,13 @@ function render(s){const recording=!!s.recording,processing=busy||s.busy,ready=!
  ui.error.textContent=localError||s.error||'';ui.error.hidden=!ui.error.textContent;ui.feedback.textContent=feedback;ui.feedback.hidden=!feedback;
 }
 async function refresh(){if(busy||polling)return;polling=true;try{const s=await chrome.runtime.sendMessage({target:'worker',type:'status'});if(!s||s.error&&!('recording'in s))throw Error(s?.error||'ارتباط با افزونه برقرار نشد.');lastState=s;if(s.recording)duration=Date.now()-s.started;else if(s.duration)duration=s.duration;render(s);}catch(e){localError=e.message;render(lastState||{});}finally{polling=false;}}
-async function command(type){if(busy)return;localError='';feedback='';busy=true;render(lastState||{});try{const result=await chrome.runtime.sendMessage({target:'worker',type});if(result?.error)throw Error(result.error);if(type==='start')duration=0;if(type==='save')feedback='در پنجره ذخیره Chrome، نام و محل فایل را انتخاب کن.';}catch(e){localError=e.message;}finally{busy=false;await refresh();}}
+async function command(type){if(busy)return;localError='';feedback='';busy=true;render(lastState||{});try{const result=await chrome.runtime.sendMessage({target:'worker',type,format:document.getElementById('output-format').value});if(result?.error)throw Error(result.error);if(type==='start')duration=0;if(type==='save')feedback='در پنجره ذخیره Chrome، نام و محل فایل را انتخاب کن.';}catch(e){localError=e.message;}finally{busy=false;await refresh();}}
 ui.mp3.onclick=()=>command('mp3');ui.start.onclick=()=>command('start');ui.stop.onclick=()=>command('stop');ui.save.onclick=()=>command('save');refresh();setInterval(refresh,500);
 
 
+async function checkBackend(){
+ const label=document.getElementById('backend-status'),button=document.getElementById('check-backend');button.disabled=true;
+ try{const s=await chrome.runtime.sendMessage({target:'worker',type:'health'});if(s.error)throw Error(s.error);label.textContent=s.ffmpeg_available?'پایتون و FFmpeg آماده‌اند':'پایتون متصل؛ FFmpeg نصب نیست';}
+ catch(e){label.textContent='بک‌اند خاموش است؛ WebM همچنان قابل ذخیره است.';}finally{button.disabled=false;}
+}
+document.getElementById('check-backend').onclick=checkBackend;checkBackend();

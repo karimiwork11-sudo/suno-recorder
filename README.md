@@ -79,3 +79,8 @@ backend/tests/              Unit and integration tests
 extension/                  Manifest V3 extension and Persian UI
 .github/workflows/ci.yml    Continuous integration
 ```
+
+## Output profiles and backend status
+
+The popup can check the local Python service and FFmpeg availability. Select MP3 or WAV before conversion. The API accepts output_format=mp3 (default) or output_format=wav. Runtime timeout: SUNO_CONVERSION_TIMEOUT (seconds, default 180). See docs/roadmap.md for the staged system design.
+

@@ -2,21 +2,21 @@
 <html lang="fa" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Suno Recorder</title><link rel="stylesheet" href="popup.css"></head>
 <body data-state="loading">
-<header><div class="brand"><img class="brand-logo" src="icons/logo.svg" width="44" height="44" alt="لوگوی ضبط صدا"><div><h1>TAB <span>RECORDER</span></h1><p>صدای ایده‌هایت را نگه دار</p></div></div><span class="version">V1.1</span></header>
+<header><div class="brand"><img class="brand-logo" src="icons/logo.svg" width="44" height="44" alt="لوگوی ضبط صدا"><div><h1>TAB <span>RECORDER</span></h1></div></div><span class="version">V1.4.1</span></header>
 <main>
-<div class="section-label"><span>استودیوی شخصی تو</span><span class="local"><i></i> کاملاً محلی</span></div>
+
 <p id="source-tab" class="source-tab" role="status">با شروع ضبط، منبع روی همین تب قفل می‌شود.</p><section class="studio" aria-label="کنترل ضبط">
 <div class="studio-top"><span id="status" role="status" aria-live="polite">در حال اتصال</span><span class="format" dir="ltr">WEBM / OPUS</span></div>
 <div class="timer" id="timer" dir="ltr" aria-label="مدت ضبط">00:00</div>
 <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<p id="hint" class="hint">آماده‌سازی کنترل‌های ضبط…</p>
+
 </section>
 <div id="error" class="notice error" role="alert" hidden></div>
 <div id="feedback" class="notice success" role="status" hidden></div>
-<div class="backend-panel"><span id="backend-status" role="status">بررسی سرویس پایتون…</span><button id="check-backend" type="button">بررسی اتصال</button><label for="output-format">فرمت تبدیل</label><select id="output-format"><option value="mp3">MP3 · حجم کمتر</option><option value="wav">WAV · مناسب ویرایش</option></select></div><div class="actions"><button id="mp3" class="primary" hidden>تبدیل و ذخیره با پایتون</button><button id="start" class="primary" disabled><span class="record-dot" aria-hidden="true"></span><span id="start-label">شروع ضبط این تب</span><span class="key-arrow" aria-hidden="true">←</span></button><button id="stop" class="stop" hidden><span aria-hidden="true">■</span> توقف ضبط</button><button id="save" class="primary" hidden><span aria-hidden="true">↓</span> ذخیره فایل صوتی <span class="key-arrow" aria-hidden="true">←</span></button></div>
-<p class="action-note" id="action-note">ابتدا تب انتخاب‌شده را باز کن و آهنگ را در ابتدای آن نگه دار.</p>
-<details id="guide"><summary><span><span class="help-icon">?</span> چطور ضبط کنم؟</span><span class="chevron" aria-hidden="true">⌄</span></summary><ol><li><b>آماده کن</b><span>در تب انتخاب‌شده، آهنگ را به ابتدای پخش ببر.</span></li><li><b>ضبط کن</b><span>شروع ضبط را بزن و بعد آهنگ را پخش کن.</span></li><li><b>نگه دار</b><span>پس از پایان، توقف و سپس ذخیره را بزن.</span></li></ol><p>تمام صدای همان تب ضبط می‌شود. فایل تا ذخیره در حافظه است؛ مرورگر را نبند.</p></details>
-</main><footer><span><span class="shield" aria-hidden="true">◇</span> بدون میکروفون و ارسال به سرور</span><span dir="ltr">MADE TO KEEP.</span></footer>
+<div id="export-settings" hidden><label for="output-format">فرمت خروجی</label><select id="output-format"><option value="mp3">MP3</option><option value="wav">WAV</option></select></div><div class="actions"><button id="mp3" class="primary" hidden>تبدیل و ذخیره</button><button id="start" class="primary" disabled><span class="record-dot" aria-hidden="true"></span><span id="start-label">شروع ضبط این تب</span><span class="key-arrow" aria-hidden="true">←</span></button><button id="stop" class="stop" hidden><span aria-hidden="true">■</span> توقف ضبط</button><button id="save" class="primary" hidden><span aria-hidden="true">↓</span> ذخیره WebM <span class="key-arrow" aria-hidden="true">←</span></button></div>
+
+<details id="guide"><summary><span><span class="help-icon">?</span> راهنما و اتصال پایتون</span><span class="chevron" aria-hidden="true">⌄</span></summary><ol><li><b>انتخاب تب</b><span>تب دلخواه را باز کن و پخش را در ابتدای صدا نگه دار.</span></li><li><b>شروع ضبط</b><span>شروع را بزن و صدا را پخش کن. با تغییر تب، منبع ضبط عوض نمی‌شود. بستن پنل هم ضبط را متوقف نمی‌کند.</span></li><li><b>ذخیره</b><span>توقف را بزن؛ WebM مستقیم ذخیره می‌شود. MP3 و WAV به بک‌اند محلی و FFmpeg نیاز دارند.</span></li></ol><p>فقط صدای تب انتخاب‌شده ضبط می‌شود؛ میکروفون و صدای تب‌های دیگر وارد ضبط نمی‌شوند. صدای اضافی داخل همان تب حذف نمی‌شود.</p><p>فایل تا ذخیره در حافظه است؛ پیش از بستن مرورگر یا ضبط جدید آن را ذخیره کن.</p><div class="backend-panel"><span id="backend-status" role="status">بررسی سرویس پایتون…</span><button id="check-backend" type="button">بررسی اتصال</button></div><p>پردازش پایتون روی همین کامپیوتر انجام می‌شود؛ صدا به سرویس اینترنتی ارسال نمی‌شود.</p></details>
+</main>
 <script src="popup.js"></script></body></html>
 
 

@@ -4,3 +4,5 @@
 .backend-panel{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;font-size:10px}.backend-panel button{font-size:10px;padding:6px;min-height:30px;background:#283322;color:var(--lime)}select{background:#20261c;color:var(--text);padding:8px;border:1px solid var(--line);border-radius:8px;font:11px Tahoma}select:focus-visible{outline:2px solid var(--lime)}
 
 .source-tab{padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--lime);font-size:10px;overflow-wrap:anywhere;margin:0 0 12px}
+
+#export-settings{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:11px}main{padding-bottom:6px}.backend-panel{grid-template-columns:1fr auto}#source-tab{margin-bottom:12px}
